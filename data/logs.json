@@ -1,12 +1,42 @@
 [
     {
+        "id": "evt-68",
+        "date": "27/11/2026",
+        "time": "",
+        "ticket": "01279675/26",
+        "dba": null,
+        "youtube_id": null,
+        "description": "Reclamo por recolección de residuos fuera del contenedor en Charcas 5246 reportado vía Boti. Estado: Iniciada.",
+        "type": "reclamo"
+    },
+    {
+        "id": "evt-67",
+        "date": "26/11/2026",
+        "time": "",
+        "ticket": "01274836/26",
+        "dba": null,
+        "youtube_id": null,
+        "description": "Reclamo por recolección de residuos fuera del contenedor en Charcas 5246 reportado vía Boti. Estado: Cumplido.",
+        "type": "reclamo"
+    },
+    {
+        "id": "evt-66",
+        "date": "22/11/2026",
+        "time": "",
+        "ticket": "01258825/26",
+        "dba": null,
+        "youtube_id": null,
+        "description": "Reclamo por recolección de residuos fuera del contenedor en Charcas 5246 reportado vía Boti. Estado: Cumplido.",
+        "type": "reclamo"
+    },
+    {
         "id": "evt-65",
         "date": "16/11/2026",
         "time": "",
         "ticket": "01235823/26",
         "dba": null,
         "youtube_id": null,
-        "description": "Reclamo por recolección de residuos fuera del contenedor en Charcas 5246 reportado vía Boti. Estado: Iniciada.",
+        "description": "Reclamo por recolección de residuos fuera del contenedor en Charcas 5246 reportado vía Boti. Estado: Cumplido.",
         "type": "reclamo"
     },
     {
