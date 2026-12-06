@@ -1,11 +1,19 @@
 document.addEventListener('DOMContentLoaded', () => {
-    updateElapsedTime();
     loadLogs();
     loadGallery();
 });
 
-function updateElapsedTime() {
-    const startDate = new Date(2026, 0, 27);
+const MONTHS_LONG = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
+    'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+
+function parseDate(s) {
+    const [d, m, y] = s.split('/').map(Number);
+    return new Date(y, m - 1, d);
+}
+
+// La fecha de inicio es la del primer registro de la bitacora: la misma que
+// usa la pagina de evolucion, para que las cifras coincidan en todo el sitio.
+function updateElapsedTime(startDate) {
     const now = new Date();
 
     let months = (now.getFullYear() - startDate.getFullYear()) * 12 + (now.getMonth() - startDate.getMonth());
@@ -22,25 +30,25 @@ function updateElapsedTime() {
     const el = document.getElementById('elapsed-time');
     if (el) el.textContent = parts.join(' y ');
 
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const elDays = document.getElementById('kpi-days');
-    if (elDays) elDays.textContent = Math.floor((now - startDate) / 86400000);
+    if (elDays) elDays.textContent = Math.round((today - startDate) / 86400000);
+
+    const label = `${startDate.getDate()} de ${MONTHS_LONG[startDate.getMonth()]} de ${startDate.getFullYear()}`;
+    document.querySelectorAll('.start-date').forEach(node => { node.textContent = label; });
 }
 
 function updateClaimCount(logs) {
-    const startDate = new Date(2026, 0, 27);
-    const since = log => {
-        const [d, m, y] = log.date.split('/').map(Number);
-        return new Date(y, m - 1, d) >= startDate;
-    };
+    const startDate = new Date(Math.min(...logs.map(log => parseDate(log.date))));
+    updateElapsedTime(startDate);
 
     const claims = logs.filter(log => {
         if (log.type === '911' || log.type === '108') return false;
-        if (!log.ticket || log.ticket === 'N/A') return false;
-        return since(log);
+        return log.ticket && log.ticket !== 'N/A';
     }).length;
 
-    const calls = logs.filter(log => log.type === '911' && since(log)).length;
-    const calls108 = logs.filter(log => log.type === '108' && since(log)).length;
+    const calls = logs.filter(log => log.type === '911').length;
+    const calls108 = logs.filter(log => log.type === '108').length;
 
     const elClaims = document.getElementById('claim-count');
     if (elClaims) elClaims.textContent = claims;

@@ -138,6 +138,9 @@ function renderStats(logs, m) {
     const dbas = logs.filter(l => l.dba).map(l => l.dba);
 
     document.getElementById('hero-value').textContent = reclamos;
+    const start = new Date(m.t0);
+    document.getElementById('start-date').textContent =
+        `${start.getDate()} de ${MONTHS_LONG[start.getMonth()]} de ${start.getFullYear()}`;
     document.getElementById('stat-911').textContent = llamadas;
     document.getElementById('stat-108').textContent = m.series[2].total;
     document.getElementById('stat-dias').textContent = dias;
