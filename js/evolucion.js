@@ -18,12 +18,27 @@ const MILESTONES = [
     { date: '17/5/2026', label: 'Carta formal ampliada' }
 ];
 
-const W = 960, H = 440;
-const M = { top: 34, right: 176, bottom: 56, left: 54 };
-const PLOT_W = W - M.left - M.right;
-const PLOT_H = H - M.top - M.bottom;
+// Dimensiones del lienzo: se recalculan segun el ancho disponible para que
+// el texto del grafico conserve su tamano real en pantallas chicas.
+let W = 960, H = 440;
+let M = { top: 34, right: 176, bottom: 56, left: 54 };
+let PLOT_W = W - M.left - M.right;
+let PLOT_H = H - M.top - M.bottom;
+let NARROW = false;
 
-let chart = null;
+let listeners = null;
+
+function layout(svg) {
+    const available = svg.parentElement.clientWidth || 960;
+    W = Math.max(300, Math.min(960, Math.round(available)));
+    NARROW = W < 640;
+    H = NARROW ? Math.max(300, Math.min(400, Math.round(W * 0.9))) : 440;
+    M = NARROW
+        ? { top: 34, right: 46, bottom: 56, left: 34 }
+        : { top: 34, right: 176, bottom: 56, left: 54 };
+    PLOT_W = W - M.left - M.right;
+    PLOT_H = H - M.top - M.bottom;
+}
 
 document.addEventListener('DOMContentLoaded', init);
 
@@ -57,6 +72,20 @@ async function init() {
     renderStats(logs, model);
     renderChart(model);
     renderTable(model);
+
+    // Redibuja cuando cambia el ancho (rotacion del telefono, resize)
+    const svg = document.getElementById('chart');
+    let lastWidth = svg.parentElement.clientWidth;
+    let timer = null;
+    window.addEventListener('resize', () => {
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+            const width = svg.parentElement.clientWidth;
+            if (width === lastWidth) return;
+            lastWidth = width;
+            renderChart(model);
+        }, 150);
+    });
 }
 
 function buildModel(logs) {
@@ -75,7 +104,8 @@ function buildModel(logs) {
         return Object.assign({}, s, { times, pts, total: times.length });
     });
 
-    const yMax = Math.max(10, Math.ceil(Math.max(...series.map(s => s.total)) / 10) * 10);
+    // Multiplo de 20 para que las 4 divisiones del eje Y sean numeros enteros
+    const yMax = Math.max(20, Math.ceil(Math.max(...series.map(s => s.total)) / 20) * 20);
     return { t0, t1, series, yMax, logs };
 }
 
@@ -121,7 +151,13 @@ function renderStats(logs, m) {
 
 function renderChart(m) {
     const svg = document.getElementById('chart');
+    if (listeners) listeners.abort();
+    listeners = new AbortController();
+    svg.replaceChildren();
+    document.getElementById('tooltip').hidden = true;
+    layout(svg);
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    svg.classList.toggle('narrow', NARROW);
 
     const yTickStep = m.yMax / 4;
 
@@ -132,21 +168,28 @@ function renderChart(m) {
             x1: M.left, x2: M.left + PLOT_W, y1: yy, y2: yy,
             class: v === 0 ? 'axis-rule' : 'grid-line'
         }));
-        const t = el('text', { x: M.left - 12, y: yy + 4, class: 'tick tick-y' });
+        const t = el('text', { x: M.left - (NARROW ? 8 : 12), y: yy + 4, class: 'tick tick-y' });
         t.textContent = v;
         svg.appendChild(t);
     }
 
-    // Ticks del eje X (un mes por tick)
-    monthTicks(m.t0, m.t1).forEach(tick => {
+    // Ticks del eje X: una marca por mes; las etiquetas se espacian si no entran
+    const ticks = monthTicks(m.t0, m.t1);
+    const spacing = ticks.length > 1 ? x(m, ticks[1].t) - x(m, ticks[0].t) : PLOT_W;
+    const step = Math.max(1, Math.ceil(34 / spacing));
+    const janIdx = ticks.findIndex(tick => tick.month === 0);
+    const anchor = janIdx === -1 ? 0 : janIdx;
+    ticks.forEach((tick, i) => {
         const xx = x(m, tick.t);
         svg.appendChild(el('line', {
             x1: xx, x2: xx, y1: M.top + PLOT_H, y2: M.top + PLOT_H + 6, class: 'axis-rule'
         }));
+        if ((i - anchor) % step !== 0) return;
         const t = el('text', { x: xx, y: M.top + PLOT_H + 22, class: 'tick tick-x' });
         t.textContent = tick.label;
         svg.appendChild(t);
-        if (tick.month === 0 || tick.t === monthTicks(m.t0, m.t1)[0].t) {
+        const firstWithRoom = i === 0 && (janIdx === -1 || janIdx * spacing >= 44);
+        if (tick.month === 0 || firstWithRoom) {
             const yr = el('text', { x: xx, y: M.top + PLOT_H + 38, class: 'tick tick-x tick-year' });
             yr.textContent = tick.year;
             svg.appendChild(yr);
@@ -161,7 +204,12 @@ function renderChart(m) {
         svg.appendChild(el('line', {
             x1: xx, x2: xx, y1: M.top - 8, y2: M.top + PLOT_H, class: 'milestone-rule'
         }));
-        const label = el('text', { x: xx + 6, y: M.top - 14, class: 'milestone-label' });
+        // Si la etiqueta no entra a la derecha de la linea, va a la izquierda
+        const fits = xx + 6 + ms.label.length * 6.5 <= W;
+        const label = el('text', {
+            x: fits ? xx + 6 : xx - 6, y: M.top - 14, class: 'milestone-label',
+            'text-anchor': fits ? 'start' : 'end'
+        });
         label.textContent = ms.label;
         svg.appendChild(label);
     });
@@ -179,12 +227,15 @@ function renderChart(m) {
         svg.appendChild(el('circle', { cx: ex, cy: ey, r: 4.5, class: `serie-dot ${s.cls}` }));
 
         // Etiqueta directa en el extremo
-        const val = el('text', { x: ex + 16, y: ey + 1, class: 'end-value' });
+        // (en pantallas angostas solo el valor: el nombre queda en la leyenda)
+        const val = el('text', { x: ex + (NARROW ? 10 : 16), y: ey + (NARROW ? 6 : 1), class: `end-value ${s.cls}-text` });
         val.textContent = s.total;
         svg.appendChild(val);
-        const lbl = el('text', { x: ex + 16, y: ey + 18, class: 'end-label' });
-        lbl.textContent = s.label;
-        svg.appendChild(lbl);
+        if (!NARROW) {
+            const lbl = el('text', { x: ex + 16, y: ey + 18, class: 'end-label' });
+            lbl.textContent = s.label;
+            svg.appendChild(lbl);
+        }
     });
 
     buildLegend();
@@ -193,6 +244,7 @@ function renderChart(m) {
 
 function buildLegend() {
     const legend = document.getElementById('legend');
+    legend.replaceChildren();
     SERIES.forEach(s => {
         const item = document.createElement('span');
         item.className = 'legend-item';
@@ -271,9 +323,12 @@ function attachHover(svg, m) {
         const rect = svg.getBoundingClientRect();
         const px = (xx / W) * rect.width;
         tooltip.hidden = false;
-        const flip = px > rect.width * 0.6;
-        tooltip.style.left = `${px + (flip ? -12 : 12)}px`;
-        tooltip.style.transform = flip ? 'translateX(-100%)' : 'none';
+        // A la derecha del cursor si entra; si no, a la izquierda. Nunca fuera del grafico.
+        const width = tooltip.offsetWidth;
+        let left = px + 12;
+        if (left + width > rect.width) left = px - 12 - width;
+        left = Math.max(0, Math.min(rect.width - width, left));
+        tooltip.style.left = `${left}px`;
         tooltip.setAttribute('aria-hidden', 'false');
     }
 
@@ -291,12 +346,16 @@ function attachHover(svg, m) {
         return m.t0 + ((svgX - M.left) / PLOT_W) * (m.t1 - m.t0);
     }
 
+    const signal = listeners.signal;
     hit.addEventListener('pointermove', ev => show(tFromEvent(ev)));
-    hit.addEventListener('pointerleave', hide);
+    hit.addEventListener('pointerdown', ev => show(tFromEvent(ev)));
+    // En tactil el detalle queda visible al levantar el dedo; se cierra tocando afuera
+    hit.addEventListener('pointerleave', ev => { if (ev.pointerType === 'mouse') hide(); });
+    document.addEventListener('pointerdown', ev => { if (!svg.contains(ev.target)) hide(); }, { signal });
 
     // Mismo detalle por teclado que por hover
-    svg.addEventListener('focus', () => show(cursorT));
-    svg.addEventListener('blur', hide);
+    svg.addEventListener('focus', () => show(cursorT), { signal });
+    svg.addEventListener('blur', hide, { signal });
     svg.addEventListener('keydown', ev => {
         const step = (ev.shiftKey ? 7 : 1) * DAY;
         if (ev.key === 'ArrowRight') { show(cursorT + step); ev.preventDefault(); }
@@ -304,7 +363,7 @@ function attachHover(svg, m) {
         else if (ev.key === 'Home') { show(m.t0); ev.preventDefault(); }
         else if (ev.key === 'End') { show(m.t1); ev.preventDefault(); }
         else if (ev.key === 'Escape') hide();
-    });
+    }, { signal });
 }
 
 function renderTable(m) {

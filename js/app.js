@@ -21,6 +21,9 @@ function updateElapsedTime() {
 
     const el = document.getElementById('elapsed-time');
     if (el) el.textContent = parts.join(' y ');
+
+    const elDays = document.getElementById('kpi-days');
+    if (elDays) elDays.textContent = Math.floor((now - startDate) / 86400000);
 }
 
 function updateClaimCount(logs) {
@@ -47,6 +50,152 @@ function updateClaimCount(logs) {
 
     const el108 = document.getElementById('calls-108-count');
     if (el108) el108.textContent = calls108 === 1 ? '1 solicitud' : `${calls108} solicitudes`;
+
+    const kpis = { 'kpi-claims': claims, 'kpi-911': calls, 'kpi-108': calls108 };
+    for (const id in kpis) {
+        const node = document.getElementById(id);
+        if (node) node.textContent = kpis[id];
+    }
+}
+
+const TYPE_BADGES = {
+    reclamo: ['Reclamo', 'badge-outline'],
+    '911': ['Llamada 911', 'badge-alert'],
+    '108': ['Línea 108', 'badge-social'],
+    video: ['Video', 'badge-outline']
+};
+
+const FILTERS = [
+    { key: 'all', label: 'Todos' },
+    { key: 'reclamo', label: 'Reclamos' },
+    { key: '911', label: 'Llamadas 911' },
+    { key: '108', label: 'Línea 108' },
+    { key: 'video', label: 'Videos' }
+];
+
+function badge(text, cls) {
+    const span = document.createElement('span');
+    span.className = `badge ${cls}`;
+    span.textContent = text;
+    return span;
+}
+
+function emptyCell(td) {
+    td.dataset.empty = '';
+    const span = document.createElement('span');
+    span.className = 'empty';
+    span.textContent = '—';
+    td.appendChild(span);
+}
+
+// "17/5/2026" -> "17/05/2026"
+function formatDate(s) {
+    return s.split('/').map((part, i) => (i < 2 ? part.padStart(2, '0') : part)).join('/');
+}
+
+// El estado del tramite viene al final de la descripcion: "... Estado: Cumplido."
+function splitStatus(description) {
+    const match = /\s*Estado:\s*([^.]+)\.?\s*$/.exec(description || '');
+    if (!match) return { text: description || '', status: null };
+    return { text: description.slice(0, match.index).trim(), status: match[1].trim() };
+}
+
+function buildRow(log) {
+    const tr = document.createElement('tr');
+    tr.dataset.type = log.type;
+    const { text, status } = splitStatus(log.description);
+
+    // Fecha y hora
+    const tdDate = document.createElement('td');
+    tdDate.className = 'c-date';
+    tdDate.textContent = formatDate(log.date);
+    if (log.time) {
+        const time = document.createElement('span');
+        time.className = 'time';
+        time.textContent = `${log.time} hs`;
+        tdDate.appendChild(time);
+    }
+    tr.appendChild(tdDate);
+
+    // Tipo y numero de tramite
+    const tdTicket = document.createElement('td');
+    tdTicket.className = 'c-ticket';
+    const [typeLabel, typeCls] = TYPE_BADGES[log.type] || TYPE_BADGES.reclamo;
+    tdTicket.appendChild(badge(typeLabel, typeCls));
+    if (log.ticket && log.ticket !== 'N/A') {
+        const strong = document.createElement('strong');
+        strong.textContent = log.ticket;
+        tdTicket.appendChild(strong);
+    }
+    tr.appendChild(tdTicket);
+
+    // Estado informado por el GCBA
+    const tdStatus = document.createElement('td');
+    tdStatus.className = 'c-status';
+    if (status) {
+        const open = /^iniciad/i.test(status);
+        tdStatus.appendChild(badge(status, open ? 'badge-warning' : 'badge-muted'));
+    } else {
+        emptyCell(tdStatus);
+    }
+    tr.appendChild(tdStatus);
+
+    // Evidencia: medicion y/o video
+    const tdEvidence = document.createElement('td');
+    tdEvidence.className = 'c-evidence';
+    if (log.dba) tdEvidence.appendChild(badge(`${log.dba} dBA`, 'badge-danger'));
+    if (log.youtube_id && log.youtube_id.startsWith('PENDING')) {
+        tdEvidence.appendChild(badge('Video pendiente de subida', 'badge-warning'));
+    } else if (log.youtube_id) {
+        const link = document.createElement('a');
+        link.href = `https://youtu.be/${log.youtube_id}`;
+        link.target = '_blank';
+        link.rel = 'noopener';
+        link.className = 'link';
+        link.textContent = '▶ Ver video';
+        tdEvidence.appendChild(link);
+    }
+    if (!tdEvidence.childNodes.length) emptyCell(tdEvidence);
+    tr.appendChild(tdEvidence);
+
+    // Descripcion
+    const tdDesc = document.createElement('td');
+    tdDesc.className = 'c-desc';
+    tdDesc.textContent = text;
+    tr.appendChild(tdDesc);
+
+    return tr;
+}
+
+function buildFilters(logs, tbody) {
+    const container = document.getElementById('log-filters');
+    if (!container) return;
+
+    FILTERS.forEach(filter => {
+        const count = filter.key === 'all'
+            ? logs.length
+            : logs.filter(log => log.type === filter.key).length;
+        if (!count) return;
+
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'chip';
+        button.setAttribute('aria-pressed', String(filter.key === 'all'));
+        button.textContent = `${filter.label} `;
+        const n = document.createElement('span');
+        n.className = 'chip-count';
+        n.textContent = count;
+        button.appendChild(n);
+
+        button.addEventListener('click', () => {
+            container.querySelectorAll('.chip').forEach(chip => chip.setAttribute('aria-pressed', 'false'));
+            button.setAttribute('aria-pressed', 'true');
+            tbody.querySelectorAll('tr').forEach(tr => {
+                tr.hidden = filter.key !== 'all' && tr.dataset.type !== filter.key;
+            });
+        });
+        container.appendChild(button);
+    });
 }
 
 async function loadLogs() {
@@ -58,58 +207,8 @@ async function loadLogs() {
         updateClaimCount(logs);
 
         const tbody = document.getElementById('logs-body');
-
-        logs.forEach(log => {
-            const tr = document.createElement('tr');
-
-            // Fecha
-            const tdDate = document.createElement('td');
-            tdDate.textContent = log.date;
-            tr.appendChild(tdDate);
-
-            // Hora
-            const tdTime = document.createElement('td');
-            tdTime.textContent = log.time;
-            tr.appendChild(tdTime);
-
-            // Ticket
-            const tdTicket = document.createElement('td');
-            if (log.type === '911') {
-                tdTicket.innerHTML = `<span class="badge badge-alert">Llamada 911</span>`;
-            } else if (log.type === '108') {
-                tdTicket.innerHTML = `<span class="badge badge-social">Línea 108</span> <strong>${log.ticket}</strong>`;
-            } else {
-                tdTicket.innerHTML = log.ticket !== "N/A" ? `<strong>${log.ticket}</strong>` : `<span class="empty">N/A</span>`;
-            }
-            tr.appendChild(tdTicket);
-
-            // dBA
-            const tdDba = document.createElement('td');
-            if (log.dba) {
-                tdDba.innerHTML = `<span class="badge badge-danger">${log.dba} dBA</span>`;
-            } else {
-                tdDba.innerHTML = `<span class="empty">-</span>`;
-            }
-            tr.appendChild(tdDba);
-
-            // Evidencia / Youtube
-            const tdYoutube = document.createElement('td');
-            if (log.youtube_id && log.youtube_id.startsWith('PENDING')) {
-                tdYoutube.innerHTML = `<span class="badge badge-warning">Pendiente de Subida</span>`;
-            } else if (log.youtube_id) {
-                tdYoutube.innerHTML = `<a href="https://youtu.be/${log.youtube_id}" target="_blank" style="color: var(--caba-yellow)">Ver Video</a>`;
-            } else {
-                tdYoutube.innerHTML = `<span class="empty">Sin Video</span>`;
-            }
-            tr.appendChild(tdYoutube);
-
-            // Descripción
-            const tdDesc = document.createElement('td');
-            tdDesc.textContent = log.description || "";
-            tr.appendChild(tdDesc);
-
-            tbody.appendChild(tr);
-        });
+        logs.forEach(log => tbody.appendChild(buildRow(log)));
+        buildFilters(logs, tbody);
     } catch (error) {
         console.error('Error cargando logs:', error);
     }
@@ -133,8 +232,10 @@ function loadGallery() {
     const grid = document.getElementById('gallery-grid');
     if (!grid) return;
 
-    displayImages.forEach(img => {
+    displayImages.forEach((img, i) => {
         const a = document.createElement('a');
+        // La segunda mitad solo existe para el loop de la animacion
+        if (i >= images.length) { a.className = 'dup'; a.setAttribute('aria-hidden', 'true'); a.tabIndex = -1; }
         a.href = `assets/img/logs/${img}`;
         a.target = "_blank"; // open full image in new tab
 

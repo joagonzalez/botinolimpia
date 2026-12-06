@@ -6,7 +6,7 @@
     <title>Evolución de los reclamos | BotiNoLimpia</title>
     <meta name="description" content="Evolución acumulada de los reclamos ingresados ante el Gobierno de la Ciudad y de las llamadas al 911 y solicitudes a la línea 108 en torno a los contenedores.">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/style.css?v=20260926">
+    <link rel="stylesheet" href="css/style.css?v=20261205">
     <style>
         .viz-root {
             /* Slots categoricos validados para superficie oscura #222222
@@ -23,21 +23,22 @@
         .subhead {
             background-color: var(--caba-yellow);
             color: var(--caba-black);
-            padding: 2.5rem 2rem;
+            padding: clamp(1.5rem, 6vw, 2.5rem) clamp(1rem, 4vw, 2rem);
             text-align: center;
             border-bottom: 8px solid var(--caba-black);
         }
         .subhead h1 {
-            font-size: 2.75rem;
+            font-size: clamp(1.6rem, 7vw, 2.75rem);
             font-weight: 900;
-            letter-spacing: -1px;
+            letter-spacing: -0.02em;
             text-transform: uppercase;
             line-height: 1.1;
         }
         .subhead p { font-weight: 700; margin-top: 0.5rem; }
         .back-link {
             display: inline-block;
-            margin-bottom: 2rem;
+            margin-bottom: clamp(1rem, 4vw, 2rem);
+            padding: 0.5rem 0;
             color: var(--caba-yellow);
             text-decoration: none;
             font-weight: 700;
@@ -45,7 +46,7 @@
         .back-link:hover { text-decoration: underline; }
 
         /* --- Cifras --- */
-        .stats { display: flex; flex-wrap: wrap; gap: 2.5rem; align-items: flex-end; }
+        .stats { display: flex; flex-wrap: wrap; gap: 2rem; align-items: flex-start; }
         .hero-figure { flex: 0 0 auto; }
         .hero-figure .value {
             font-size: 4.5rem;
@@ -53,7 +54,7 @@
             line-height: 1;
             color: var(--caba-yellow);
         }
-        .stat { flex: 1 1 150px; min-width: 150px; }
+        .stat { flex: 1 1 120px; min-width: 120px; padding-top: 1.25rem; }
         .stat .value { font-size: 2rem; font-weight: 700; line-height: 1.2; }
         .label { color: var(--text-secondary); font-size: 0.9rem; margin-top: 0.35rem; }
 
@@ -95,7 +96,8 @@
         .end-value { fill: var(--text-light); font-size: 22px; font-weight: 900; }
         .end-label { fill: var(--text-secondary); font-size: 12px; }
         .crosshair { stroke: #5a5a55; stroke-width: 1; pointer-events: none; }
-        .hit-area { cursor: crosshair; }
+        .hit-area { cursor: crosshair; touch-action: pan-y; }
+        #chart.narrow .end-value { font-size: 17px; }
 
         #tooltip {
             position: absolute; top: 0; pointer-events: none;
@@ -118,9 +120,19 @@
         #evolucion-table .num { text-align: right; font-variant-numeric: tabular-nums; }
         #chart-error { color: var(--glitch-red); font-weight: 700; }
 
+        .chart-note { max-width: 75ch; }
+        .table-toggle { min-height: 44px; }
+
         @media (max-width: 700px) {
-            .subhead h1 { font-size: 1.9rem; }
             .hero-figure .value { font-size: 3.25rem; }
+            /* Cifras en grilla de dos columnas, con la principal a lo ancho */
+            .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem 1rem; align-items: start; }
+            .hero-figure { grid-column: 1 / -1; }
+            .stat { min-width: 0; padding-top: 0; }
+            .stat .value { font-size: 1.6rem; }
+            .label { font-size: 0.82rem; line-height: 1.35; }
+            .legend { gap: 0.4rem 1rem; }
+            #evolucion-table th, #evolucion-table td { padding: 0.6rem 0.75rem; white-space: nowrap; }
         }
     </style>
 </head>
@@ -177,7 +189,7 @@
                 Cada línea sólo puede subir: acumula los reclamos, las llamadas y las solicitudes ingresadas hasta esa fecha.
                 Un tramo horizontal no significa que el problema se haya resuelto, sino que no se registraron
                 nuevos ingresos en ese período. Los tickets pueden verificarse en
-                <a href="https://bacolaborativa.buenosaires.gob.ar/" target="_blank" style="color: var(--caba-yellow)">BA Colaborativa</a>.
+                <a class="link" href="https://bacolaborativa.buenosaires.gob.ar/" target="_blank" rel="noopener">BA Colaborativa</a>.
             </p>
 
             <button class="table-toggle" id="table-toggle" aria-expanded="false" aria-controls="evolucion-table">
@@ -206,10 +218,10 @@
 
     <footer>
         <p>Documentación ciudadana | Palermo, CABA.</p>
-        <p style="margin-top: 10px;">Seguinos en X: <a href="https://x.com/BotiNoLimpiaBA" target="_blank" style="color: var(--caba-yellow); text-decoration: none; font-weight: bold;">@BotiNoLimpiaBA</a></p>
+        <p style="margin-top: 10px;">Seguinos en X: <a class="link" href="https://x.com/BotiNoLimpiaBA" target="_blank" rel="noopener">@BotiNoLimpiaBA</a></p>
     </footer>
 
-    <script src="js/evolucion.js?v=20260926"></script>
+    <script src="js/evolucion.js?v=20261205"></script>
     <script>
         const toggle = document.getElementById('table-toggle');
         const tableWrap = document.getElementById('evolucion-table');

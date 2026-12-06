@@ -6,7 +6,7 @@
     <title>BotiNoLimpia - Bitácora de la Desidia</title>
     <meta name="description" content="Bitácora ciudadana documentando la falta de recolección de residuos e insalubridad frente a domicilio en Palermo, CABA.">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/style.css?v=20260926">
+    <link rel="stylesheet" href="css/style.css?v=20261205">
 </head>
 <body>
     <header class="hero">
@@ -20,11 +20,33 @@
     </header>
 
     <main class="container">
+        <section class="kpis" aria-label="El expediente en números">
+            <div class="kpi-grid">
+                <div class="kpi kpi-main">
+                    <div class="kpi-value" id="kpi-claims">—</div>
+                    <div class="kpi-label">Reclamos ingresados vía Boti / SUACI</div>
+                </div>
+                <div class="kpi">
+                    <div class="kpi-value" id="kpi-911">—</div>
+                    <div class="kpi-label">Llamadas al 911 por inseguridad</div>
+                </div>
+                <div class="kpi">
+                    <div class="kpi-value" id="kpi-108">—</div>
+                    <div class="kpi-label">Solicitudes a la línea 108</div>
+                </div>
+                <div class="kpi">
+                    <div class="kpi-value" id="kpi-days">—</div>
+                    <div class="kpi-label">Días sin solución</div>
+                </div>
+            </div>
+            <p class="kpi-note">Desde el 27 de enero de 2026 · <a class="link" href="evolucion.html">Ver la evolución en el tiempo →</a></p>
+        </section>
+
         <section class="manifesto card">
             <h3>Manifiesto</h3>
             <p>Vivir frente a contenedores mal gestionados en la Ciudad de Buenos Aires significa perder el derecho al descanso y a un ambiente salubre. Ante la falta de respuesta institucional, este espacio nace como un expediente público.</p>
-            <p>Desde el 27 de enero de 2026 —hace <span id="elapsed-time" style="color: var(--caba-yellow); font-weight: 700;"></span>— se han ingresado <span id="claim-count" style="color: var(--caba-yellow); font-weight: 700;"></span> reclamos documentados con material audiovisual a través de los canales oficiales del Gobierno de la Ciudad (Boti / SUACI). El resultado es siempre el mismo: respuestas automatizadas y tickets que se cierran desde un escritorio, mientras en la calle el camión compactador sigue marcando 89 dBA a la madrugada.</p>
-            <p>A esto se suman <span id="calls-911-count" style="color: var(--caba-yellow); font-weight: 700;"></span> llamadas al 911 por situaciones de inseguridad en torno a los contenedores y <span id="calls-108-count" style="color: var(--caba-yellow); font-weight: 700;"></span> a la línea 108 por personas en situación de calle frente al domicilio.</p>
+            <p>Desde el 27 de enero de 2026 —hace <span id="elapsed-time" class="hl"></span>— se han ingresado <span id="claim-count" class="hl"></span> reclamos documentados con material audiovisual a través de los canales oficiales del Gobierno de la Ciudad (Boti / SUACI). El resultado es siempre el mismo: respuestas automatizadas y tickets que se cierran desde un escritorio, mientras en la calle el camión compactador sigue marcando 89 dBA a la madrugada.</p>
+            <p>A esto se suman <span id="calls-911-count" class="hl"></span> llamadas al 911 por situaciones de inseguridad en torno a los contenedores y <span id="calls-108-count" class="hl"></span> a la línea 108 por personas en situación de calle frente al domicilio.</p>
             <p>Este sitio compila la evidencia probatoria de la contravención (ruidos molestos e insalubridad) y la omisión del Estado. Todo el material aquí expuesto se encuentra a disposición de la Defensoría del Pueblo, el Ente Regulador y el Ministerio Público Fiscal de CABA.</p>
         </section>
 
@@ -39,22 +61,19 @@
 
         <section class="logbook card">
             <h3>Registro de Incidentes y Reclamos</h3>
-            <p style="margin-bottom: 1rem;">
-                <a href="evolucion.html" style="color: var(--caba-yellow); font-weight: 700; text-decoration: none;">Ver la evolución de los reclamos en el tiempo →</a>
+            <p class="logbook-intro">
+                Los números de trámite pueden verificarse públicamente en el portal de <a class="link" href="https://bacolaborativa.buenosaires.gob.ar/" target="_blank" rel="noopener">BA Colaborativa</a>. El estado es el que informa el Gobierno de la Ciudad: «Cumplido» significa que el ticket fue cerrado, no que el problema se haya resuelto.
             </p>
-            <p style="margin-bottom: 1.5rem; font-size: 0.95rem; color: #ccc;">
-                Los números de trámite/ticket detallados en esta bitácora pueden ser verificados públicamente ingresando al portal de <a href="https://bacolaborativa.buenosaires.gob.ar/" target="_blank" style="color: var(--caba-yellow); text-decoration: underline;">BA Colaborativa</a>.
-            </p>
+            <div class="chips" id="log-filters" role="group" aria-label="Filtrar el registro por tipo"></div>
             <div class="table-responsive">
                 <table id="logs-table">
                     <thead>
                         <tr>
-                            <th>Fecha</th>
-                            <th>Hora</th>
-                            <th>Ticket / Trámite</th>
-                            <th>dBA</th>
-                            <th>Evidencia (Video)</th>
-                            <th>Descripción</th>
+                            <th scope="col">Fecha</th>
+                            <th scope="col">Tipo y Nº de trámite</th>
+                            <th scope="col">Estado según GCBA</th>
+                            <th scope="col">Evidencia</th>
+                            <th scope="col">Descripción</th>
                         </tr>
                     </thead>
                     <tbody id="logs-body">
@@ -67,9 +86,9 @@
 
     <footer>
         <p>Documentación ciudadana | Palermo, CABA.</p>
-        <p style="margin-top: 10px;">Seguinos en X: <a href="https://x.com/BotiNoLimpiaBA" target="_blank" style="color: var(--caba-yellow); text-decoration: none; font-weight: bold;">@BotiNoLimpiaBA</a></p>
+        <p style="margin-top: 10px;">Seguinos en X: <a class="link" href="https://x.com/BotiNoLimpiaBA" target="_blank" rel="noopener">@BotiNoLimpiaBA</a></p>
     </footer>
 
-    <script src="js/app.js?v=20260926"></script>
+    <script src="js/app.js?v=20261205"></script>
 </body>
 </html>
