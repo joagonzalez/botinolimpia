@@ -1,5 +1,15 @@
 [
     {
+        "id": "evt-72",
+        "date": "07/12/2026",
+        "time": "20:17",
+        "ticket": "01313877/26",
+        "dba": null,
+        "youtube_id": null,
+        "description": "Reclamo por recolección de residuos fuera del contenedor en Charcas 5246 reportado vía Boti. Estado: Iniciada.",
+        "type": "reclamo"
+    },
+    {
         "id": "evt-911-11",
         "date": "06/12/2026",
         "time": "21:26",
