@@ -1,3 +1,8 @@
 pending_videos/
 __pycache__/
 *.pyc
+
+# Material privado: no se versiona ni se publica
+prompts/
+MAIL*.md
+MAIL*.txt
