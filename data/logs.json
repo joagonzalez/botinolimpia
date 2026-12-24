@@ -1,12 +1,32 @@
 [
     {
+        "id": "evt-911-12",
+        "date": "24/12/2026",
+        "time": "15:14",
+        "ticket": "N/A",
+        "dba": null,
+        "youtube_id": null,
+        "description": "Llamada al 911 por residuos arrojados fuera del contenedor. Situación de insalubridad frente al domicilio.",
+        "type": "911"
+    },
+    {
+        "id": "evt-77",
+        "date": "22/12/2026",
+        "time": "",
+        "ticket": "01371823/26",
+        "dba": null,
+        "youtube_id": null,
+        "description": "Reclamo por recolección de residuos fuera del contenedor en Charcas al 5200 reportado vía Boti. Estado: Iniciada.",
+        "type": "reclamo"
+    },
+    {
         "id": "evt-76",
         "date": "14/12/2026",
         "time": "",
         "ticket": "01341175/26",
         "dba": null,
         "youtube_id": null,
-        "description": "Reclamo por recolección de residuos fuera del contenedor en Charcas al 5200 reportado vía Boti. Estado: Iniciada.",
+        "description": "Reclamo por recolección de residuos fuera del contenedor en Charcas al 5200 reportado vía Boti. Estado: Cumplido.",
         "type": "reclamo"
     },
     {
@@ -66,7 +86,7 @@
         "ticket": "01309493/26",
         "dba": null,
         "youtube_id": null,
-        "description": "Reclamo por recolección de residuos fuera del contenedor en Charcas al 5200 reportado vía Boti. Estado: Iniciada.",
+        "description": "Reclamo por recolección de residuos fuera del contenedor en Charcas al 5200 reportado vía Boti. Estado: Cumplido.",
         "type": "reclamo"
     },
     {
