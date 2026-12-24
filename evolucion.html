@@ -5,8 +5,23 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Evolución de los reclamos | BotiNoLimpia</title>
     <meta name="description" content="Evolución acumulada de los reclamos ingresados ante el Gobierno de la Ciudad y de las llamadas al 911 y solicitudes a la línea 108 en torno a los contenedores.">
+    <link rel="icon" type="image/png" href="assets/img/favicon.png">
+    <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+    <meta name="theme-color" content="#FFD400">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="es_AR">
+    <meta property="og:site_name" content="BotiNoLimpia">
+    <meta property="og:title" content="Evolución de los reclamos | BotiNoLimpia">
+    <meta property="og:description" content="Cuántos reclamos, llamadas al 911 y solicitudes al 108 se ingresaron mes a mes ante el Gobierno de la Ciudad.">
+    <meta property="og:url" content="https://botinolimpia.joagonzalez.dev/evolucion.html">
+    <meta property="og:image" content="https://botinolimpia.joagonzalez.dev/assets/img/og.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="La bitácora de la desidia: cuando el bot no limpia.">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:site" content="@BotiNoLimpiaBA">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/style.css?v=20261206b">
+    <link rel="stylesheet" href="css/style.css?v=20261224">
     <style>
         .viz-root {
             /* Slots categoricos validados para superficie oscura #222222
@@ -92,6 +107,11 @@
         .s2.serie-dot, .s2.hover-dot { fill: var(--series-2); }
         .s3 { stroke: var(--series-3); }
         .s3.serie-dot, .s3.hover-dot { fill: var(--series-3); }
+
+        .bar { fill: var(--series-1); }
+        .bar.current { opacity: 0.55; }
+        .bar-value { fill: var(--text-light); font-size: 12px; font-weight: 700; text-anchor: middle; font-variant-numeric: tabular-nums; }
+        #chart-monthly { width: 100%; height: auto; display: block; overflow: visible; }
 
         .end-value { fill: var(--text-light); font-size: 22px; font-weight: 900; }
         .end-label { fill: var(--text-secondary); font-size: 12px; }
@@ -214,6 +234,16 @@
                 </table>
             </div>
         </section>
+        <section class="card">
+            <h3>Reclamos por mes</h3>
+            <div class="chart-wrap">
+                <svg id="chart-monthly" role="img" aria-label="Gráfico de barras con la cantidad de reclamos ingresados cada mes. Los valores están en la tabla de datos."></svg>
+            </div>
+            <p class="chart-note">
+                Cada barra cuenta los reclamos ingresados ese mes. Si los tickets «cumplidos» resolvieran el problema,
+                las barras deberían achicarse hasta desaparecer. La barra más clara corresponde al mes en curso, todavía incompleto.
+            </p>
+        </section>
     </main>
 
     <footer>
@@ -221,7 +251,7 @@
         <p style="margin-top: 10px;">Seguinos en X: <a class="link" href="https://x.com/BotiNoLimpiaBA" target="_blank" rel="noopener">@BotiNoLimpiaBA</a></p>
     </footer>
 
-    <script src="js/evolucion.js?v=20261206b"></script>
+    <script src="js/evolucion.js?v=20261224"></script>
     <script>
         const toggle = document.getElementById('table-toggle');
         const tableWrap = document.getElementById('evolucion-table');

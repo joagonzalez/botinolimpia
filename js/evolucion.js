@@ -71,6 +71,7 @@ async function init() {
     const model = buildModel(logs);
     renderStats(logs, model);
     renderChart(model);
+    renderMonthly(model);
     renderTable(model);
 
     // Redibuja cuando cambia el ancho (rotacion del telefono, resize)
@@ -84,6 +85,7 @@ async function init() {
             if (width === lastWidth) return;
             lastWidth = width;
             renderChart(model);
+            renderMonthly(model);
         }, 150);
     });
 }
@@ -398,5 +400,79 @@ function renderTable(m) {
             tr.appendChild(td);
         });
         tbody.appendChild(tr);
+    });
+}
+
+// Barras: reclamos ingresados en cada mes (incluye los meses sin reclamos)
+function renderMonthly(m) {
+    const svg = document.getElementById('chart-monthly');
+    if (!svg) return;
+    svg.replaceChildren();
+
+    const available = svg.parentElement.clientWidth || 960;
+    const w = Math.max(300, Math.min(960, Math.round(available)));
+    const narrow = w < 640;
+    const h = narrow ? 250 : 300;
+    const mg = { top: 26, right: 8, bottom: 46, left: narrow ? 30 : 54 };
+    const pw = w - mg.left - mg.right;
+    const ph = h - mg.top - mg.bottom;
+    svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+
+    const months = [];
+    const cursor = new Date(m.t0);
+    cursor.setDate(1);
+    while (cursor.getTime() <= m.t1) {
+        months.push({ year: cursor.getFullYear(), month: cursor.getMonth(), n: 0 });
+        cursor.setMonth(cursor.getMonth() + 1);
+    }
+    m.series[0].times.forEach(t => {
+        const d = new Date(t);
+        months[(d.getFullYear() - months[0].year) * 12 + d.getMonth() - months[0].month].n++;
+    });
+
+    const yMax = Math.max(4, Math.ceil(Math.max(...months.map(mo => mo.n)) / 4) * 4);
+    const yy = v => mg.top + ph - (v / yMax) * ph;
+
+    for (let v = 0; v <= yMax; v += yMax / 4) {
+        svg.appendChild(el('line', {
+            x1: mg.left, x2: mg.left + pw, y1: yy(v), y2: yy(v),
+            class: v === 0 ? 'axis-rule' : 'grid-line'
+        }));
+        const t = el('text', { x: mg.left - (narrow ? 8 : 12), y: yy(v) + 4, class: 'tick tick-y' });
+        t.textContent = v;
+        svg.appendChild(t);
+    }
+
+    const band = pw / months.length;
+    const barW = Math.min(48, band * 0.72);
+    const step = Math.max(1, Math.ceil(34 / band));
+    const janIdx = months.findIndex(mo => mo.month === 0);
+    const anchor = janIdx === -1 ? 0 : janIdx;
+
+    months.forEach((mo, i) => {
+        const cx = mg.left + band * (i + 0.5);
+        if (mo.n > 0) {
+            const bar = el('rect', {
+                x: cx - barW / 2, y: yy(mo.n), width: barW, height: yy(0) - yy(mo.n), rx: 2,
+                class: i === months.length - 1 ? 'bar current' : 'bar'
+            });
+            const title = document.createElementNS(NS, 'title');
+            title.textContent = `${MONTHS_LONG[mo.month]} de ${mo.year}: ${plural(mo.n, ['reclamo', 'reclamos'])}`;
+            bar.appendChild(title);
+            svg.appendChild(bar);
+        }
+        const val = el('text', { x: cx, y: yy(mo.n) - 6, class: 'bar-value' });
+        val.textContent = mo.n;
+        svg.appendChild(val);
+
+        if ((i - anchor) % step !== 0) return;
+        const label = el('text', { x: cx, y: mg.top + ph + 20, class: 'tick tick-x' });
+        label.textContent = MONTHS[mo.month];
+        svg.appendChild(label);
+        if (mo.month === 0 || (i === 0 && (janIdx === -1 || janIdx * band >= 44))) {
+            const yr = el('text', { x: cx, y: mg.top + ph + 36, class: 'tick tick-x tick-year' });
+            yr.textContent = mo.year;
+            svg.appendChild(yr);
+        }
     });
 }

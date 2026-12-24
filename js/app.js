@@ -1,7 +1,17 @@
 document.addEventListener('DOMContentLoaded', () => {
     loadLogs();
     loadGallery();
+    setupShareLinks();
 });
+
+function setupShareLinks() {
+    const url = 'https://botinolimpia.joagonzalez.dev/';
+    const text = 'La bitácora de la desidia: cada reclamo por residuos y ruido en Palermo, con su número de trámite.';
+    const x = document.getElementById('share-x');
+    if (x) x.href = `https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}&via=BotiNoLimpiaBA`;
+    const wa = document.getElementById('share-wa');
+    if (wa) wa.href = `https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}`;
+}
 
 const MONTHS_LONG = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
     'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];

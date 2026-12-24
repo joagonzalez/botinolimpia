@@ -305,6 +305,38 @@ td.empty {
     #logs-table .c-desc { flex-basis: 100%; min-width: 0; font-size: 0.95rem; }
 }
 
+/* Llamado a la accion */
+.cta-steps {
+    max-width: 75ch;
+    margin: 0 0 1.5rem 1.25rem;
+    color: #ccc;
+}
+.cta-steps li { margin-bottom: 0.75rem; padding-left: 0.25rem; }
+.cta-steps strong { color: var(--text-light); }
+.cta-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0.6rem 1.1rem;
+    border: 1px solid #555;
+    border-radius: 4px;
+    color: var(--text-light);
+    font-weight: 700;
+    text-decoration: none;
+}
+.btn:hover, .btn:focus-visible { border-color: var(--caba-yellow); color: var(--caba-yellow); }
+.btn-primary {
+    background: var(--caba-yellow);
+    border-color: var(--caba-yellow);
+    color: var(--caba-black);
+}
+.btn-primary:hover, .btn-primary:focus-visible { background: #ffe14d; color: var(--caba-black); }
+@media (max-width: 480px) {
+    .cta-actions .btn { flex: 1 1 100%; }
+}
+
 /* Status Badges */
 .badge {
     display: inline-block;
